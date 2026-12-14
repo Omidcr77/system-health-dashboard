@@ -1,6 +1,6 @@
 # System Pulse
 
-System Pulse is a small web dashboard for monitoring a Linux machine. It shows current CPU, memory, swap, disk, network, temperature, fan, and voltage readings. The page refreshes every two seconds. It also shows simple health checks for high CPU use, memory use, disk space use, and temperature.
+System Pulse is a small web dashboard for monitoring a Linux machine. It shows current CPU, memory, swap, disk, network, temperature, fan, and voltage readings. The page refreshes every two seconds. It also shows simple health checks for high CPU use, memory use, disk space use, and temperature. A Top services panel lists running systemd services by current CPU use, with memory and process counts.
 
 The dashboard is read only. It does not offer a shell, process controls, or remote administration.
 
@@ -55,3 +55,4 @@ Restart Brave and use the same IP address included when the certificate was gene
 - Disk health checks measure free space, not drive SMART status.
 - Available voltage and fan readings depend on the hardware and Linux drivers.
 - Browser history charts are temporary; the service does not store metric history.
+- Service figures are approximate process totals grouped by systemd cgroup. CPU percentages use one core as 100%. Services without a visible running process are not listed.

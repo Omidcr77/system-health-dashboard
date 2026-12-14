@@ -26,3 +26,12 @@ body{background:var(--bg)}
 .signin:hover{background:#a1ceff}
 .login-card input{background:#101a25}
 .login-card input:focus{border-color:#75b6ff}
+.services-panel{margin-top:16px}
+.service-note{font-size:10px;letter-spacing:1px;font-weight:700;color:var(--muted);white-space:nowrap}
+.service-row{display:grid;grid-template-columns:minmax(0,1fr) 90px 100px 75px;gap:14px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
+.service-row:last-child{border-bottom:0}
+.service-name{min-width:0;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.service-name:before{content:"";display:block;flex:none;width:7px;height:7px;border-radius:50%;background:#5fcf99}
+.service-value{text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#d6e2ee}
+.service-value small{display:block;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.7px;margin-bottom:3px}
+@media(max-width:650px){.service-note{display:none}.service-row{grid-template-columns:minmax(0,1fr) 65px 78px;gap:8px}.service-row .service-value:last-child{display:none}}

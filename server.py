@@ -23,6 +23,8 @@ SECRET = bytes.fromhex(CONFIG["session_secret"])
 SESSIONS = {}
 FAILURES = {}
 LOCK = threading.Lock()
+SERVICE_LOCK = threading.Lock()
+SERVICE_SAMPLE = {"time": None, "cpu": {}}
 PORT = int(os.environ.get("DASHBOARD_PORT", "8765"))
 
 
@@ -43,6 +45,51 @@ def sensor_data():
     except (OSError, subprocess.SubprocessError, ValueError):
         pass
     return result
+
+
+def service_unit(cgroup_text):
+    """Return the systemd service unit named in a process's cgroup."""
+    for line in cgroup_text.splitlines():
+        path = line.split(":", 2)[-1]
+        for component in reversed(path.split("/")):
+            if component.endswith(".service"):
+                return component
+    return None
+
+
+def top_services():
+    """Aggregate process resource use by service, using one CPU core as 100%."""
+    groups = {}
+    for process in psutil.process_iter(["pid", "cpu_times", "memory_info"]):
+        try:
+            cgroup = Path(f"/proc/{process.pid}/cgroup").read_text()
+            unit = service_unit(cgroup)
+            if not unit:
+                continue
+            info = process.info
+            times = info["cpu_times"]
+            memory = info["memory_info"]
+            if times is None or memory is None:
+                continue
+            group = groups.setdefault(unit, {"name": unit, "memory": 0, "processes": 0, "cpu_time": 0.0})
+            group["cpu_time"] += times.user + times.system
+            group["memory"] += memory.rss
+            group["processes"] += 1
+        except (OSError, psutil.Error):
+            continue
+    now = time.monotonic()
+    cpu_totals = {name: group["cpu_time"] for name, group in groups.items()}
+    with SERVICE_LOCK:
+        previous_time = SERVICE_SAMPLE["time"]
+        previous_cpu = SERVICE_SAMPLE["cpu"]
+        elapsed = now - previous_time if previous_time is not None else 0
+        for name, group in groups.items():
+            old = previous_cpu.get(name)
+            group["cpu"] = round(max(0, (group["cpu_time"] - old) / elapsed * 100), 1) if old is not None and elapsed > 0 else 0.0
+            del group["cpu_time"]
+        SERVICE_SAMPLE["time"] = now
+        SERVICE_SAMPLE["cpu"] = cpu_totals
+    return sorted(groups.values(), key=lambda item: (-item["cpu"], -item["memory"], item["name"]))[:8]
 
 
 def metrics():
@@ -85,6 +132,7 @@ def metrics():
         "sensors": sensors,
         "battery": None if battery is None else {"percent": battery.percent, "plugged": battery.power_plugged},
         "checks": checks,
+        "services": top_services(),
     }
 
 
