@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+
+# Generated on each installation. Never publish credentials or private keys.
+config.json
+credentials.txt
+key.pem
+cert.pem
+system-pulse.cer

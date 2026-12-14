@@ -1,0 +1,17 @@
+[Unit]
+Description=System Pulse health dashboard
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/system-health-dashboard
+ExecStart=/usr/bin/python3 %h/system-health-dashboard/server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target
